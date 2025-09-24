@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Capstone eShop — Demo</title>
+
+  <!-- Performance: critical styles inline -->
+  <style>
+    /* Basic reset & typography */
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#2463ff;
+      --muted:#6b7280;
+      --success:#16a34a;
+      --danger:#dc2626;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      padding:16px;
+    }
+
+    header{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c5cff);
+      display:flex;align-items:center;justify-content:center;color:white;font-weight:700
+    }
+    nav{display:flex;gap:12px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-size:0.95rem}
+
+    /* Layout */
+    .layout{
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:20px;
+      align-items:start;
+    }
+
+    @media (max-width:980px){
+      .layout{grid-template-columns:1fr}
+      nav{display:none} /* collapse nav for small screens */
+    }
+
+    /* Product grid */
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:0 6px 18px rgba(2,6,23,0.06);
+      padding:14px;
+    }
+    .filters{
+      display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;
+    }
+    .filters input[type="search"], .filters select{
+      padding:8px 10px;border-radius:8px;border:1px solid #e6e9f0;background:white;
+      font-size:0.95rem;
+    }
+
+    .products{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+      gap:14px;
+    }
+
+    .product{
+      display:flex;flex-direction:column;gap:8px;
+    }
+    .product img{
+      width:100%;height:160px;object-fit:cover;border-radius:8px;background:#eef2ff;
+    }
+    .product h3{margin:0;font-size:1rem}
+    .meta{display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;color:var(--muted)}
+    .btn{
+      padding:8px 12px;border-radius:8px;border:none;background:var(--accent);color:#fff;cursor:pointer;
+      font-weight:600;
+    }
+    .btn[aria-pressed="true"]{opacity:0.85}
+
+    /* Cart area */
+    .cart{
+      position:sticky;top:18px;
+    }
+    .cart h3{margin-top:0}
+    .cart-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+    .cart-item{display:flex;gap:8px;align-items:center;justify-content:space-between}
+    .small{font-size:0.9rem;color:var(--muted)}
+
+    /* Utilities */
+    .row{display:flex;gap:8px;align-items:center}
+    .muted{color:var(--muted)}
+    .center{display:flex;align-items:center;justify-content:center}
+    footer{margin-top:18px;text-align:center;color:var(--muted);font-size:0.9rem}
+
+  </style>
+
+  <!-- Hint to browsers: prefer reduced motion for accessibility -->
+  <meta name="color-scheme" content="dark light">
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">ES</div>
+      <div>
+        <div style="font-weight:700">Capstone eShop</div>
+        <div style="font-size:0.85rem;color:var(--muted)">Responsive • Performant • Accessible</div>
+      </div>
+    </div>
+
+    <nav aria-label="Main navigation">
+      <a href="#products">Products</a>
+      <a href="#cart">Cart</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="row" style="gap:10px">
+      <div class="small muted">Total:</div>
+      <div id="totalPrice" style="font-weight:700">$0.00</div>
+    </div>
+  </header>
+
+  <main class="layout" role="main">
+    <!-- Main area: products -->
+    <section>
+      <div class="card">
+        <div class="filters" role="region" aria-label="Search and filters">
+          <input id="search" type="search" placeholder="Search products…" aria-label="Search products" />
+          <select id="category" aria-label="Filter by category">
+            <option value="all">All categories</option>
+            <option value="electronics">Electronics</option>
+            <option value="home">Home</option>
+            <option value="clothing">Clothing</option>
+          </select>
+          <select id="sort" aria-label="Sort products">
+            <option value="default">Sort: Featured</option>
+            <option value="price-asc">Price: Low → High</option>
+            <option value="price-desc">Price: High → Low</option>
+            <option value="rating-desc">Rating: High → Low</option>
+          </select>
+
+          <button id="clearFilters" class="btn" style="background:#374151">Clear</button>
+        </div>
+
+        <div id="products" class="products" aria-live="polite">
+          <!-- products rendered here -->
+        </div>
+
+        <div id="loading" class="center muted" style="padding:18px;display:none">Loading…</div>
+      </div>
+
+      <footer>
+        Built with care — demo only. For production, split files, minify assets, and serve via CDN.
+      </footer>
+    </section>
+
+    <!-- Sidebar: cart & checkout -->
+    <aside class="cart card" id="cart" aria-label="Shopping cart">
+      <h3>Cart</h3>
+      <ul id="cartList" class="cart-list" role="list"></ul>
+
+      <div style="margin-top:12px" class="row">
+        <button id="checkoutBtn" class="btn" style="flex:1">Checkout</button>
+        <button id="clearCartBtn" class="btn" style="background:#ef4444">Clear</button>
+      </div>
+
+      <div id="cartStatus" style="margin-top:10px;font-size:0.95rem" class="muted"></div>
+    </aside>
+  </main>
+
+  <!-- Deferred app script: small, modular, avoids blocking render -->
+  <script defer>
+  /* ========= CAPSTONE eShop — simple app with performance considerations =========
+     Notes:
+     - Script uses feature checks and keeps logic minimal.
+     - Use `defer` so HTML renders before JS executes.
+     - Images use native loading="lazy" and are small placeholders.
+     - Service Worker registration is included (requires HTTPS or localhost).
+     - For production: split, minify, and serve static assets with long cache TTL.
+  */
+
+  (function () {
+    'use strict';
+
+    // --- Data (would come from an API in a real app) ---
+    const PRODUCTS = [
+      { id: 'p1', name: 'Wireless Headphones', category:'electronics', price: 79.99, rating: 4.6, img: 'https://via.placeholder.com/400x300?text=Headphones' },
+      { id: 'p2', name: 'Smart Lamp', category:'home', price: 39.99, rating: 4.2, img: 'https://via.placeholder.com/400x300?text=Smart+Lamp' },
+      { id: 'p3', name: 'Running Shoes', category:'clothing', price: 59.99, rating: 4.5, img: 'https://via.placeholder.com/400x300?text=Shoes' },
+      { id: 'p4', name: 'Bluetooth Speaker', category:'electronics', price: 49.99, rating: 4.4, img: 'https://via.placeholder.com/400x300?text=Speaker' },
+      { id: 'p5', name: 'Cozy Blanket', category:'home', price: 29.90, rating: 4.1, img: 'https://via.placeholder.com/400x300?text=Blanket' },
+      // Add more items as needed
+    ];
+
+    // --- Elements ---
+    const productsEl = document.getElementById('products');
+    const searchEl = document.getElementById('search');
+    const categoryEl = document.getElementById('category');
+    const sortEl = document.getElementById('sort');
+    const clearFiltersBtn = document.getElementById('clearFilters');
+    const loadingEl = document.getElementById('loading');
+
+    const cartListEl = document.getElementById('cartList');
+    const totalPriceEl = document.getElementById('totalPrice');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const clearCartBtn = document.getElementById('clearCartBtn');
+    const cartStatusEl = document.getElementById('cartStatus');
+
+    // --- State ---
+    let state = {
+      products: PRODUCTS.slice(),
+      query: '',
+      category: 'all',
+      sort: 'default',
+      cart: JSON.parse(localStorage.getItem('capstone_cart') || '[]'),
+    };
+
+    // --- Utility helpers ---
+    const currency = v => '$' + Number(v).toFixed(2);
+
+    function saveCart() {
+      try {
+        localStorage.setItem('capstone_cart', JSON.stringify(state.cart));
+      } catch (err) {
+        console.warn('Failed to save cart', err);
+      }
+    }
+
+    function cartTotal() {
+      return state.cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+    }
+
+    // --- Render products (virtual DOM minimal) ---
+    function renderProducts(items) {
+      productsEl.innerHTML = '';
+      if (!items.length) {
+        productsEl.innerHTML = '<div class="muted center" style="padding:24px">No products found.</div>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      items.forEach(p => {
+        const wrap = document.createElement('article');
+        wrap.className = 'card product';
+        wrap.setAttribute('data-id', p.id);
+        wrap.innerHTML = `
+          <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy" width="400" height="300">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+            <h3>${escapeHtml(p.name)}</h3>
+            <div class="small muted">${p.rating} ★</div>
+          </div>
+          <div class="meta" style="margin-top:6px">
+            <div class="small">${escapeHtml(p.category)}</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <strong>${currency(p.price)}</strong>
+            </div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button class="btn add-to-cart" data-id="${p.id}">Add to Cart</button>
+            <button class="btn" style="background:#6b7280" data-id="${p.id}" aria-label="View details">View</button>
+          </div>
+        `;
+        fragment.appendChild(wrap);
+      });
+
+      productsEl.appendChild(fragment);
+    }
+
+    // Basic XSS safety for innerHTML injections (only used for controlled strings here)
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, function (m) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]);
+      });
+    }
+
+    // --- Filter & sort logic ---
+    function applyFilters() {
+      loadingEl.style.display = 'flex';
+      // Simulate async fetch or compute in requestIdleCallback if available
+      const compute = () => {
+        let items = state.products.slice();
+
+        if (state.query) {
+          const q = state.query.toLowerCase();
+          items = items.filter(p => (p.name + ' ' + p.category).toLowerCase().includes(q));
+        }
+        if (state.category !== 'all') {
+          items = items.filter(p => p.category === state.category);
+        }
+        if (state.sort === 'price-asc') items.sort((a,b)=>a.price-b.price);
+        else if (state.sort === 'price-desc') items.sort((a,b)=>b.price-a.price);
+        else if (state.sort === 'rating-desc') items.sort((a,b)=>b.rating-a.rating);
+
+        renderProducts(items);
+        loadingEl.style.display = 'none';
+      };
+
+      if ('requestIdleCallback' in window) {
+        requestIdleCallback(compute, {timeout:200});
+      } else {
+        setTimeout(compute, 0);
+      }
+    }
+
+    // --- Cart UI ---
+    function renderCart() {
+      cartListEl.innerHTML = '';
+      if (!state.cart.length) {
+        cartListEl.innerHTML = '<li class="muted small">Cart is empty</li>';
+        totalPriceEl.textContent = currency(0);
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      state.cart.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        li.innerHTML = `
+          <div style="flex:1">
+            <div style="font-weight:700">${escapeHtml(item.name)}</div>
+            <div class="small muted">${currency(item.price)} × ${item.qty}</div>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button class="btn small dec" data-id="${item.id}" style="background:#ef4444;padding:6px">−</button>
+            <button class="btn small inc" data-id="${item.id}" style="background:#10b981;padding:6px">+</button>
+          </div>
+        `;
+        frag.appendChild(li);
+      });
+
+      cartListEl.appendChild(frag);
+      totalPriceEl.textContent = currency(cartTotal());
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = state.cart.find(c => c.id === productId);
+      if (existing) {
+        existing.qty++;
+      } else {
+        state.cart.push({ id: product.id, name: product.name, price: product.price, qty: 1 });
+      }
+      saveCart();
+      renderCart();
+      cartStatusEl.textContent = 'Added to cart ✓';
+      setTimeout(()=>cartStatusEl.textContent='',1500);
+    }
+
+    function changeQty(productId, delta) {
+      const idx = state.cart.findIndex(c => c.id === productId);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx,1);
+      saveCart();
+      renderCart();
+    }
+
+    function clearCart() {
+      state.cart = [];
+      saveCart();
+      renderCart();
+    }
+
+    // --- Event delegation for product actions ---
+    productsEl.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.classList.contains('add-to-cart')) {
+        addToCart(id);
+      } else {
+        // View details — simple modal fallback (alert for demo)
+        alert('Product details: ' + (PRODUCTS.find(p=>p.id===id)||{}).name);
+      }
+    });
+
+    // Cart button handlers
+    cartListEl.addEventListener('click', e => {
+      const btn = e.target.closest('button');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      if (btn.classList.contains('inc')) changeQty(id, +1);
+      if (btn.classList.contains('dec')) changeQty(id, -1);
+    });
+
+    checkoutBtn.addEventListener('click', () => {
+      if (!state.cart.length) {
+        cartStatusEl.textContent = 'Cart is empty — add items first.';
+        return;
+      }
+      // Simulate checkout: clear cart and show summary
+      const total = cartTotal();
+      clearCart();
+      cartStatusEl.textContent = `Checkout successful — paid ${currency(total)} (demo)`;
+    });
+
+    clearCartBtn.addEventListener('click', clearCart);
+
+    // --- Filter inputs handlers (debounce search) ---
+    let searchTimer;
+    searchEl.addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => {
+        state.query = e.target.value.trim();
+        applyFilters();
+      }, 250); // debounce to reduce work
+    });
+    categoryEl.addEventListener('change', e => { state.category = e.target.value; applyFilters(); });
+    sortEl.addEventListener('change', e => { state.sort = e.target.value; applyFilters(); });
+    clearFiltersBtn.addEventListener('click', () => {
+      state.query = '';
+      state.category = 'all';
+      state.sort = 'default';
+      searchEl.value = '';
+      categoryEl.value = 'all';
+      sortEl.value = 'default';
+      applyFilters();
+    });
+
+    // --- Accessibility: keyboard shortcut to focus search (s) ---
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 's' && document.activeElement.tagName.toLowerCase() !== 'input') {
+        ev.preventDefault();
+        searchEl.focus();
+      }
+    });
+
+    // --- Initial render & hydration from localStorage ---
+    function init() {
+      renderProducts(state.products);
+      renderCart();
+      // keep cart visible total
+      totalPriceEl.textContent = currency(cartTotal());
+
+      // Optimization: replace images with srcset or smaller images in production
+      // Feature detect IntersectionObserver to lazy-load background images if required
+      if ('IntersectionObserver' in window) {
+        // Example: Could hook for additional lazy work (not required since <img loading="lazy"> exists)
+      }
+
+      // Register Service Worker for offline caching (optional)
+      if ('serviceWorker' in navigator) {
+        // register in a non-blocking way
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').then(reg => {
+            // registration success
+            console.log('SW registered', reg.scope);
+          }).catch(err => {
+            // registration failed (likely because not served via https)
+            // keep silent for demo
+            console.info('SW registration failed (expected on file://):', err.message);
+          });
+        });
+      }
+    }
+
+    init();
+
+    // --- Small helper to simulate API fetch (example of fetch & error handling) ---
+    // Demonstrates how to fetch external data safely and update UI
+    async function fetchExternalData(url) {
+      try {
+        const res = await fetch(url, {cache:'no-store'}); // use no-store for freshest demo
+        if (!res.ok) throw new Error('Network error');
+        return await res.json();
+      } catch (err) {
+        console.warn('fetch failed', err);
+        return null;
+      }
+    }
+
+    // Expose small API for console debugging (not required)
+    window.__capstone = {
+      state,
+      reloadProducts: applyFilters,
+      fetchExternalData
+    };
+
+    // --- Helpers: escapeHtml already defined above ---
+
+  })();
+  </script>
+
+  <!-- Service Worker file content hint:
+       Create a file named sw.js at your server root with caching logic:
+       self.addEventListener('install', e => { ... });
+       self.addEventListener('fetch', e => { ... });
+       Keep SW small and cache essential assets. For local dev use localhost.
+  -->
+
+</body>
+</html>
